@@ -1,0 +1,199 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.86in]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Exact residual widths for binary fused multiply-add},pdfauthor={dIHlHIb}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\raggedbottom
+\emergencystretch=2em
+\newcommand{\heading}[1]{\section*{#1}}
+\newcommand{\subhead}[1]{\subsection*{#1}}
+\newcommand{\eqn}[1]{\[#1\]}
+\newcommand{\note}[1]{\par{\small #1\par}}
+\newcommand{\refitem}[1]{\par{\small #1\par}}
+\newcommand{\byline}[1]{\noindent\textsf{#1}\par}
+\begin{document}
+{\LARGE\bfseries Exact residual widths for binary fused multiply-add\par}
+\byline{dIHlHIb}
+\subhead{Abstract}
+We determine how many significant bits one word needs to store the exact error of a binary fused multiply-add with unbounded exponents. At each alignment we give a sharp mixed-precision criterion for both neighbors and a fixed random-bit budget. For equal precisions we find separate optima for round-to-odd and nearest. The Lean statements cover scaled integers, residual distances and event counts. The paper supplies the signed dyadic model, neighbor, parity and tie interpretations, sampling argument, bit-length formula for the least mixed budget, faithful and random-bit windows, their two-bit specialization, sharpness for positive inputs alone, exponent conversion and mixed-format intervals.
+
+\subhead{Question and prior work}
+A single word need not hold the rounding error of a fused multiply-add (FMA). Boldo and Muller [1,6] recover the error under rounding to nearest in two terms. Boldo, Daumas and Li [7, Thm.~6] obtain a one-word correction for a particular argument reduction. Hubrecht, Jeannerod and Muller [9, Thm.~1] prove one-word exactness for the nearest error of two products of opposite signs within a factor of two. OddDot [3, Lemma~8] uses a dependent addend to recover a product error. Here all three significands vary independently.
+
+Park, Lim and Nagarakatte [2, Sec.~7] name the extension of their observations on addition errors to FMA as a potential future direction. They state no specific open problem, and we do not claim to settle one. We study the analogue of their Property~2, representability of the error. For stochastic rounding, El Arar et al. [8, Remark~3 and Sec.~3] relate the bias to the precision before the random choice. Our fixed-budget result specializes this observation to one FMA. It leaves the application-dependent question in [4, Sec.~8] open.
+
+The counting behind the bounds is routine. What this note adds is the complete table of sharp values at each shift, with explicit witnesses. A literature search found no source that states these optima per shift. Such a search cannot establish priority.
+
+\subhead{Model}
+Use binary arithmetic with unbounded exponents. Exponents and bit counts are integers. Each input is nonzero and normalized. Write the three magnitudes as $A2^{i}, B2^{j}, C2^{l}$ with integer significands of widths $a,b,c \ge 2$. Thus $2^{a-1} \le A < 2^a$, and likewise for the others. Set
+\eqn{k=l-i-j,\qquad d=\max(0,-k),\qquad e=\max(0,k),\qquad D=2^d,\quad E=2^e.}
+Divide by $2^{\min(i+j,l)}$ and suppress the overall sign. This preserves significant widths and normalized parity. Reflection swaps directions but preserves distances. The scaled magnitude and maximum are
+\eqn{x=|AB D \pm C E|,\qquad M=(2^a-1)(2^b-1)D+(2^c-1)E.}
+All guarantees are uniform over the two relative signs and the specified significands. Counterexamples use addition of positive terms. For leading exponents $\alpha=i+a-1$, $\beta=j+b-1$, $\gamma=l+c-1$, the shift is $k=\gamma-\alpha-\beta+a+b-c-1$.
+
+\subhead{Main result}
+Let the rounded result (head) have $p \ge 1$ bits. Faithful rounding returns either bracketing neighbor, keeping exact results fixed. For fixed widths and shift, the largest significant-bit count over all inputs and faithful choices is at most $r \ge 0$ if and only if
+\eqn{M \le 2^{p+r}.}
+With equal widths $a=b=c=p \ge 3$, a single $p$-bit error word always suffices precisely for $0 \le k \le 1$ under all faithful choices or under round-to-odd, and for $-1 \le k \le p$ under nearest rounding. The tables below give all the widths.
+
+\heading{1. The mixed-precision bound}
+For an integer magnitude $y$, let $w(y)$ be the bit length after removing all trailing binary zeros, with $w(0)=0$. Equivalently $w(y) \le r$ means $y=m2^s$ with integers $s \ge 0$ and $0 \le m < 2^r$. Suppressing a common power of two therefore preserves the number of significant bits. Signs and exponent storage are excluded.
+
+\subhead{A pointwise equivalence}
+For $x>0$ let $j$ now denote the number of discarded positions, the excess of its bit length over $p$, clipped below at zero. Take $j=0$ at zero. Put $U=2^j$ and $z=x \bmod U$. At $z=0$ the result is exact. Otherwise $x$ has more than $p$ bits before stripping zeros, so keeping its first $p$ positions gives the lower neighbor, and the next multiple of $U$ gives the upper one. Thus the two residual magnitudes are $z$ and $U-z$, including when the upper neighbor starts a new binade.
+
+\textbf{Lemma.} Both errors fit $r$ bits exactly when $2^{\max(0,j-r)}$ divides $x$, or equivalently when $w(x) \le p+r$.
+
+\textbf{Proof.} Let $L=2^{\max(0,j-r)}$. If $L$ divides $x$, it divides $z$ and $U-z$. Each nonzero error is less than $U$ and division by $L$ leaves fewer than $2^r$ units. Conversely, for inexact rounding the larger error $h$ is at least $U/2$. If $h=m2^s$ with $m<2^r$, then $2^{j-1} \le h < 2^{r+s}$ forces $s \ge j-r$. Thus $L$ divides $h$, hence also $z$ and $x$. The exact case is automatic. The last equivalence just counts discarded low positions.
+
+\textbf{Fixed random bits.} An exact conditional mean at each inexact input requires choosing the higher magnitude with probability $z/U$. An event on $r$ independent fair bits has probability $n/2^r$, and every such probability is realized by a threshold on the binary string. Thus the test is whether $U$ divides $z2^r$, exactly the lemma's divisibility test. At an exact result no random bits are needed. This is a worst-case fixed budget per operation, with no extra random state, recycling or variable-length sampling.
+
+\subhead{From one value to every significand}
+If $M \le 2^{p+r}$, every smaller integer fits $p+r$ bits, and equality is a power of two. Conversely, if $M > 2^{p+r}$ and one shift is positive, the maximum itself is odd. If both shifts are zero, $M$ is even. Reducing the largest $C$ by one is legal since $c \ge 2$ and gives the odd value $M-1 > 2^{p+r}$. In either case trailing zeros cannot help. The lemma proves the necessity for both tasks. The least budget is therefore
+\eqn{f=\max(0,t(M-1)-p),}
+where $t$ is ordinary binary length, counting trailing zeros. Subtracting one handles equality at a power of two.
+
+\subhead{Relation to addition}
+For $p\ge2$ and $r=p$, sufficiency also follows from [2, Thm.~1]. For $x<2^{2p}$, split the integer at bit $p$ into $2^p\lfloor x/2^p\rfloor$ and $x\bmod 2^p$. If either part vanishes the claim is immediate. Otherwise both fit in $p$ bits. The leading power of two of either nonzero part is at most $2^{2p-1}$. Multiplying it by $2^{1-2p}$ gives a power of two dividing one. The other part is an integer, so it meets the required grid condition. Choose the exponent range wide enough. Equality at $2^{2p}$ is exact.
+
+\subhead{What the count measures}
+For example $a=b=2$, $c=3$, $d=e=0$ gives $M=16$. With $p=3$, one bit suffices for either residual. The value $15$ from $(3,3,6)$ lies midway between $14$ and $16$, so zero bits cannot suffice. The same example requires one random bit for unbiased rounding.
+
+\heading{2. The exact equal-width counts}
+Take $a=b=c=p \ge 3$ and $N=2^p$. Round-to-odd (RO) chooses the neighbor with odd normalized significand at an inexact input. For $q=\lfloor x/U\rfloor$ at the local spacing of an inexact input, the lower neighbor has significand $q$. The upper has $q+1$, except at $q=N-1$ where it has $N/2$, still even. This rule also holds for $p=2$. Nearest (RN) minimizes the magnitude of the error. Either way of resolving a nearest tie gives the same width.
+
+\textbf{Theorem.} The following are the least sufficient widths. The column $f$ serves RO, all faithful choices, and the fixed random budget. The column $g$ serves RN.
+\begin{center}
+\small\begin{tabular}{llll}
+\toprule
+Shift & $f$ & $g$ & $U=2^f$ \\
+\midrule
+$k<0$ & $p-k$ & $p-k-1$ & $ND$ \\
+$0 \le k \le 1$ & $p$ & $p-1$ & $N$ \\
+$2 \le k \le p$ & $p+1$ & $p$ & $2N$ \\
+$p<k<2p$ & $k+1$ & $k$ & $2E$ \\
+$k=2p$ & $2p$ & $2p-1$ & $E$ \\
+$k>2p$ & $k$ & $2p$ & $E$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subhead{Upper bounds}
+In this table $U$ is a bound on spacing, attained by the examples in Section 3. First check $M<NU$. For negative shifts, $(N-1)^2D+N-1 < N^2D$. For $k=0,1$ the maximum is at most $N^2-1$. For $2 \le k \le p$ each term is below $N^2$. For $p<k<2p$ each term is below $NE$. From $k=2p$ onward, the product is below $N^2 \le E$, and adding at most $(N-1)E$ leaves the sum below $NE$.
+
+The mixed theorem gives sufficiency of $f$. The spacing used at any inexact input is at most $U$. RN gives error at most $U/2$, so $f-1$ bits suffice, including equality since the endpoint is a power of two.
+
+For $k>2p$ the addend $CE$ is itself representable in the head precision. RN can be no farther from the exact sum than that candidate, at distance $AB<N^2$. This gives the stronger $2p$-bit cap. In fact $E \ge 2N^2$, so choosing $C=N/2$ with a positive product keeps the sum strictly within the lower half of that rounding interval.
+
+\subhead{One-word consequence}
+Comparing the two columns to $p$ gives the stated windows. In particular, when $k=p+1$ even nearest rounding needs an extra bit in the worst case. Retaining only $p$ bits of the error cannot give an exact two-term representation with the prescribed rounded head for every input.
+
+For example, [5, Algorithm~4] ends ErrFma with Fast2Sum. When the alignment is known in advance to lie in the RN window and the hypotheses of that algorithm hold, including no underflow or overflow, a single addition suffices for this final step [5]. This observation gives no timing guarantee.
+
+\heading{3. Witnesses for both lower bounds}
+Write $H=N-1$ and $T=N^2/E$ where used. The tables give $(A,B,C)$ for positive inputs, the quotient $q$ and remainder $z$ in $AB D+C E=qU+z$. Here $U$ is from the preceding table. For each row $N/2 \le q<N$ and $0<z<U$, so this really is the local spacing. All entries in the triples lie in $[N/2,N)$.
+
+\subhead{Round-to-odd}
+\begin{center}
+\small\begin{tabular}{llll}
+\toprule
+Shift & $(A,B,C)$ & $q$ & $z$ \\
+\midrule
+$k<0$ & $(H,H,N-3)$ & $N-2$ & $D+N-3$ \\
+$0$ & $(N-2,H,N-3)$ & $N-3$ & $H$ \\
+$1$ & $(H,H,H)$ & $H$ & $H$ \\
+$2$ & $(H,H,N/2)$ & $N/2$ & $1$ \\
+$3 \le k \le p$ & $(H,H,N/2+2N/E)$ & $N/2+E/4$ & $1$ \\
+$p+1$ & $(H,H,N-3)$ & $3N/4-2$ & $1$ \\
+$p+2 \le k < 2p$ & $(H,H,N-T+1)$ & $N/2$ & $E-2N+1$ \\
+$2p$ & $(H,H,H)$ & $H$ & $H^2$ \\
+$k>2p$ & $(H,H,N-2)$ & $N-2$ & $H^2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+If $q$ is odd the error is $z$, otherwise it is $U-z$. Each chosen error is odd and at least $U/2$, proving the lower bound $f$. For instance in the row with $T$, $4N \le E \le N^2/2$, so $2 \le T \le N/4$. Substituting $TE=N^2$ gives $NE+E-2N+1$. The quotient is even and RO incurs $E+2N-1$.
+
+\subhead{Nearest}
+\begin{center}
+\small\begin{tabular}{llll}
+\toprule
+Shift & $(A,B,C)$ & $q$ & $z$ \\
+\midrule
+$k<0$ & $(H,3N/4-1,N/2+1)$ & $3N/4-2$ & $(N/4+1)D+N/2+1$ \\
+$0$ & $(H,H,N/2)$ & $N-2$ & $N/2+1$ \\
+$1$ & $(H,H,3N/4)$ & $H$ & $N/2+1$ \\
+$2 \le k \le p$ & $(H,H,N/2+N/E)$ & $N/2+E/4-1$ & $N+1$ \\
+$p+1$ & $(H,H,N-2)$ & $3N/4-2$ & $2N+1$ \\
+$p+2 \le k < 2p$ & $(H,H,N-T+1)$ & $N/2$ & $E-2N+1$ \\
+$2p$ & $(N/2+1,N/2+1,N/2)$ & $N/2$ & $(N/2+1)^2$ \\
+$k>2p$ & $(H,H,N/2)$ & $N/2$ & $H^2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Through $k=2p$ each odd $z$ lies between $U/4$ and $3U/4$. For the first row the upper inequality reduces to $N/2+1 \le (N/2-1)D$, true for $N \ge 8$ and $D \ge 2$. In the last row $N^2/2 \le H^2 < E/2$. Thus the smaller distance is odd and at least $2^{g-1}$ in every row. The same-sign examples prove sharpness even when restricted to positive inputs.
+
+\heading{4. Two-bit significands and mixed inputs}
+\subhead{The two-bit case}
+For $a=b=c=p=2$, as in the precision of E2M1, the column $f$ still applies to all faithful choices and to fixed fair bits. The upper bounds of Section 2 still hold. The RO examples below attain $f$ except at $k=-1$, where $M=21>2^4$ forces three bits by Section 1. The individual modes have exactly two exceptions. RO needs two bits at $k=-1$, and RN needs just one bit at $k=3$.
+
+To see why, take $AB$ from $4,6,9$ and $C$ from $2,3$, and allow either sign. At $k=-1$ the possible magnitudes are
+\eqn{5, 6, 9, 10, 11, 14, 15, 16, 20, 21.}
+The errors under RO and RN are at most four, and $21$ gives error three for each. At $k=3$ the possible magnitudes are
+\eqn{7, 10, 12, 15, 18, 20, 22, 25, 28, 30, 33.}
+Nearest distances are zero or powers of two. The last magnitude gives errors $15$ and $1$ for RO and RN respectively. Thus at this alignment the nearest residual always fits even a one-bit word.
+
+For $k \le -2$ take $(3,3,3)$. The spacing is $4D$ and the distances are $D+3$ and $3D-3$, with RO choosing the latter. For $k=0,1,2,4$ the respective RO triples are $(3,2,3)$, $(3,3,3)$, $(3,3,2)$, $(3,3,3)$. The RN triples are $(3,3,2)$, $(3,3,3)$, $(3,3,3)$, $(3,3,2)$. For $k \ge 5$ both modes attain their widths at $(3,3,2)$ with distances $E-9$ and $9$ respectively. The upper bounds from Section 2 apply throughout these remaining cases.
+
+\subhead{A 24-bit head and addend}
+Consider an ideal fused operation with factors of at most 24 bits, a 24-bit addend and a 24-bit head. Substituting $c=p=r=24$ into the mixed bound gives these inclusive intervals for one 24-bit residual under both faithful choices. Here $\Delta=\gamma-\alpha-\beta$ uses leading exponents.
+\begin{center}
+\small\begin{tabular}{llll}
+\toprule
+Factor significands & $a=b$ & $k$ & $\Delta$ \\
+\midrule
+E5M2 & $3$ & $[-42,24]$ & $[-23,43]$ \\
+E4M3 & $4$ & $[-40,24]$ & $[-23,41]$ \\
+bfloat16 & $8$ & $[-32,24]$ & $[-23,33]$ \\
+binary16 & $11$ & $[-26,24]$ & $[-23,27]$ \\
+binary32 & $24$ & $[0,1]$ & $[-23,-22]$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In the first four rows the product already fits in 24 bits. For those rows nearest rounding gives a 24-bit residual for \emph{every} shift by the ordinary addition theorem [5, Property~2.11]. The finite intervals concern the guarantee over both neighbors. Outside an interval some input fails for one of the two choices.
+
+Checking both endpoints and their outside neighbors suffices since $M$ grows away from zero on each side. As a small counterexample, take $p=3$, $k=2$ and $(A,B,C)=(7,7,4)$. The exact $65$ sits between $64$ and $80$. RO gives $80$ and needs four bits for the error $15$. RN gives $64$ with error $1$. Exact stochastic rounding selects $80$ with probability $1/16$.
+
+\heading{5. Verification and limits}
+\subhead{Formal scope}
+The Lean source compiles with version 4.19.0 and Std only. Its ten main theorems depend on the axioms propext, Classical.choice and Quot.sound and on no others. Its general statements use integer magnitudes after scaling. A separate Python checker constructs neighboring floats explicitly for 707,232 signed cases and checks 7,880 further witness instances. These counts measure test coverage. The general proof is symbolic.
+
+The statements named \textbf{faithful} and \textbf{stochastic} in the proof give the two mixed-width criteria. The latter checks the existence of an integer number of favorable outcomes among $2^r$ equally likely strings. The interpretation as fair bits uses the counting argument in Section 1.
+
+The equal-width proof checks certificates for each shift range. Each certificate proves a bound on the maximum and exhibits valid significands, quotient and remainder. Parameterizing $N$ as $8t+8$ for $p \ge 3$ makes the elementary inequalities accessible to linear arithmetic after expanding products. For example, when $p+2 \le k < 2p$, write $E/N=4h+4$ and $N=(4h+4)(t+2)$ with nonnegative integer parameters. The two-bit proof uses a separate case split for RO and RN. At $p \ge 3$ the file states the one-word windows directly for these two modes. The faithful and random-bit windows follow on paper from the count theorems.
+
+\subhead{Reproduction}
+Run \textbf{python3 check.py} for the numerical tests. The small-format oracle searches a list of representable integers and takes the reduced denominator of the probability. This avoids using the proposed bound to select the two neighbors. Run \textbf{lean -j1 Residual.lean} for the proof and its axiom reports.
+
+\subhead{Limits}
+Even if the correction fits, an intermediate difference can fail to fit. In three-bit RN, $7\cdot7+4$ rounds to $56$ with error $-3$, but $56-4=52$ requires four bits.
+
+This is a representability result. It does not give a low-operation algorithm for computing the error, a variable-length randomness optimum, or a bound for a partially fused accumulator. The model has no exponent limits, exceptional values, flush-to-zero behavior or saturation. Finite-format use requires checking input availability and the range of the head and residual. Use the two corrections in Section 4 when $p=2$. The mixed theorem does not assert optimality for those individual modes.
+
+\note{The proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews re-derived the proofs, tested the formulas with separate programs and rebuilt the Lean file from a clean copy. No human expert or journal has reviewed this work.}
+
+\subhead{References}
+\refitem{[1] S. Boldo and J.-M. Muller. Exact and Approximated Error of the FMA. IEEE Transactions on Computers 60 (2011), 157--164. DOI 10.1109/TC.2010.139.}
+\refitem{[2] S. Park, J. P. Lim and S. Nagarakatte. Odd but Error-Free FastTwoSum: More General Conditions for FastTwoSum as an Error-Free Transformation for Faithful Rounding Modes. arXiv:2601.17198 (2026).}
+\refitem{[3] S. Park, T.-C. Chang, J. P. Lim and S. Nagarakatte. OddDot: Formally Verified, Correctly Rounded Dot Products under Round-to-Odd. arXiv:2612.14038 (2026).}
+\refitem{[4] E.-M. El Arar, M. Fasi, S.-I. Filip and M. Mikaitis. What is New in Stochastic Rounding: a Survey on Theory, Hardware, and Applications. arXiv:2603.06060 (2026).}
+\refitem{[5] S. Boldo, C.-P. Jeannerod, G. Melquiond and J.-M. Muller. Floating-point arithmetic. Acta Numerica 32 (2023), 203--290. DOI 10.1017/S0962492922000101.}
+\refitem{[6] S. Boldo and J.-M. Muller. Some functions computable with a fused-MAC. ARITH 2005, Sec.~5.}
+\refitem{[7] S. Boldo, M. Daumas and R.-C. Li. Formally Verified Argument Reduction with a Fused-Multiply-Add. arXiv:0708.3722 (2007).}
+\refitem{[8] E.-M. El Arar, M. Fasi, S.-I. Filip and M. Mikaitis. Probabilistic Error Analysis of Limited-Precision Stochastic Rounding. SIAM J. Sci. Comput. 47 (2025), B1227--B1249. DOI 10.1137/24M1681458.}
+\refitem{[9] T. Hubrecht, C.-P. Jeannerod and J.-M. Muller. Useful applications of correctly-rounded operators of the form $ab+cd+e$. ARITH 2024.}
+\end{document}

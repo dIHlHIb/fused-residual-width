@@ -1,0 +1,23 @@
+707232 signed cases in 2772 grids, 69 equal-width grids with p >= 2
+7880 explicit RO and RN witnesses verified
+p = 2, k = -1, faithful = 3, SR = 3, RO = 2, RN = 2
+p = 2, k =  3, faithful = 4, SR = 4, RO = 4, RN = 1
+p = 24, equal widths
+     k      faithful / odd / random bits      nearest
+   -24                    48                     47
+    -1                    25                     24
+     0                    24                     23
+     1                    24                     23
+     2                    25                     24
+    24                    25                     24
+    25                    26                     25
+    47                    48                     47
+    48                    48                     47
+    49                    49                     48
+    60                    60                     48
+Mixed inputs, p = c = 24, 24-bit tail intervals for all faithful choices
+a = b =  3   -42 <= k <= 24   -23 <= Delta <=  43
+a = b =  4   -40 <= k <= 24   -23 <= Delta <=  41
+a = b =  8   -32 <= k <= 24   -23 <= Delta <=  33
+a = b = 11   -26 <= k <= 24   -23 <= Delta <=  27
+a = b = 24     0 <= k <=  1   -23 <= Delta <= -22
