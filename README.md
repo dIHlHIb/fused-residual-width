@@ -45,9 +45,11 @@ One use of the equal-precision nearest window is in [ErrFma, Algorithm 4 and the
 
 ## What the Lean source covers
 
-The general theorems concern integer magnitudes on the common lattice. They cover both neighbor distances, integer counts of favorable outcomes, the mixed threshold, all equal-width counts at p ≥ 3, the round-to-odd and nearest one-word windows at p ≥ 3, and the two individual modes at p = 2. See [the theorem list and build record](STATUS.md).
+The proofs use integer magnitudes on the common lattice. [Residual.lean](Residual.lean) proves the neighbor-distance and event-count criteria, the sharp mixed threshold, the equal-width individual-mode counts including the two-bit exceptions, and the round-to-odd and nearest windows for p ≥ 3.
 
-The paper supplies the passage from signed dyadics to this grid, neighbor and parity interpretation including binade boundaries, tie interpretation, the fair-bit sampling argument, the bit-length formula for the least mixed budget, and the leading-exponent conversion. It also derives the faithful and random-bit windows, the p = 2 specialization of their column, the leading-exponent intervals for mixed formats and the observation about positive witnesses. The ErrFma application uses a published algorithm and its hypotheses. The file contains some individual examples. It does not formalize the entire hardware-format table or the existence of a recovery algorithm.
+[Budgets.lean](Budgets.lean) proves the least mixed bit-length formula. It constructs an unbiased neighbor choice on equiprobable indices 0 through 2^r−1 and proves necessity for every such rule. A single positive addition witnesses all smaller budgets at each alignment. The faithful and sampling counts and one-word windows include p = 2. All five mixed-format rows in the paper are proved for both shift and leading-exponent intervals. See the [Lean guide](lean/README.md) and [statement list](STATUS.md).
+
+The signed dyadic reduction, interpretation of neighboring floats, parity and ties at binade boundaries, and the physical interpretation of independent fair bits remain on paper. The ErrFma application uses a published algorithm and its hypotheses. No implementation or hardware range is verified.
 
 ## Reproduce
 
@@ -57,12 +59,12 @@ Run the following in this directory with Python 3.9 or newer. The standard libra
 
 The program checks 707,232 signed cases by explicitly constructing adjacent floats on small grids. It separately checks 7,880 instances of the witnesses, prints the counts for p = 24 and computes the mixed intervals in the paper. See [expected output](expected.txt). To check the general proofs with Lean 4.19.0 and Std run the following.
 
-    lean -j1 Residual.lean
+    sh check-lean.sh
 
 ## Limits and review
 
 This gives storage and fixed random-bit bounds. It does not give a fast error-recovery algorithm or optimize variable-length sampling. It assumes one exact product-plus-add followed by one rounding. Check range and available significands separately before applying the result to finite hardware formats. Mixed-width optimality for each individual rounding mode is outside the result.
 
-The proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews re-derived the proofs, tested the formulas with separate programs and rebuilt the Lean file from a clean copy. No human expert or journal has reviewed this work.
+The proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews covered the original proofs, programs and Residual.lean. The extension by dIHlHIb also used AI assistance. An independent AI reader compared the added Lean statements with the text. No human expert or journal has reviewed this work.
 
 Code is under MIT and text and data under CC BY 4.0. See [LICENSE](LICENSE).

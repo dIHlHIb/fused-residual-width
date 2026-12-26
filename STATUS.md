@@ -1,6 +1,6 @@
 # Verification status
 
-Independent AI reviews re-derived the mathematics, compared the theorem statements with the paper and tested the counts using separately written programs. One of them compiled the Lean file from a clean copy and read the axiom reports. No human expert or journal has reviewed this work.
+Independent AI reviews of the original work re-derived the mathematics, compared the theorem statements with the paper and tested the counts using separately written programs. One of them compiled the Lean file from a clean copy and read the axiom reports. The Budgets.lean extension by dIHlHIb was written with AI assistance. An independent AI reader compared the added Lean statements with the text. No human expert or journal has reviewed this work.
 
 ## Lean 4.19.0
 
@@ -15,11 +15,21 @@ Residual.lean imports Std. The definitions use natural numbers on the common int
 | windows | One-word corollaries for round-to-odd and nearest, p ≥ 3. |
 | twoBit | Round-to-odd and nearest with p = 2 at every shift, including the two exceptions. |
 
-The stochastic predicate requires an integer from zero to 2^r giving the right probability by cross multiplication. The paper interprets the count as a sampling rule on uniform strings. Sign, binary rescaling, correspondence with adjacent floats, normalized parity and tie rules, the leading-exponent conversion, the least mixed budget as a bit length, the faithful and random-bit windows, the p = 2 specialization of their column, sharpness on positive inputs alone and the numerical format table are paper deductions. The source includes examples at the lower binary16/binary32 boundary and a specific p = 3 input. Neither theorems nor tests address hardware range, a procedure for recovery or priority.
+[Budgets.lean](Budgets.lean) imports Residual.lean. Its additional results are as follows.
 
-The file asks Lean to print axioms for the ten statements above. The clean build reported only propext, Classical.choice and Quot.sound for each of them. The file contains no sorry, no native_decide and no axiom of its own.
+| Statement | Scope |
+|---|---|
+| `sample_iff`, `sampler_iff` | Equivalence of integer event counts to an exact conditional mean over 2^r equally likely outcomes, pointwise and for one input-dependent rule. Exact grid points stay fixed. |
+| `mixed_minimum` | Both residuals fit uniformly iff r ≥ bit_length(M−1) minus p, truncated at zero. Exactly the same budgets admit a sampler. |
+| `positive_sharp` | One sum of positive terms defeats both tasks for every smaller r. |
+| `equal_budgets`, `faithful_windows` | Equal-width faithful and sampling column for every p ≥ 2 and one-word interval 0 ≤ k ≤ 1. |
+| `leading_shift`, `format_table` | Shift conversion and all five 24-bit rows for arbitrary integer exponents, including necessity outside the endpoints. |
 
-Four deliberately wrong versions of the file were each rejected by Lean. They used a mixed bound of 2^(p+r) + 1, a nearest width of 2p − 1 for k > 2p, a nearest window reaching k = p + 1, and the opposite parity rule for round-to-odd.
+The paper supplies the signed dyadic interpretation, the neighbor and parity interpretation including ties, and the identification of independent fair-bit strings with equiprobable indices. The nearest-rounding application of the ordinary addition theorem is outside these interval proofs. Neither theorems nor tests address hardware range, a recovery implementation or priority. The paper's abstract and verification section describe Residual.lean alone. Budgets.lean now also proves the bit-length formula, the faithful and sampling windows, the two-bit case of their column, sharpness for positive inputs, the exponent conversion and the format intervals.
+
+Run `sh check-lean.sh` at the package root with Lean 4.19.0. The ten original and eight new dependency reports use only propext, Classical.choice and Quot.sound.
+
+Four deliberately wrong versions of Residual.lean were each rejected by Lean. They used a mixed bound of 2^(p+r) + 1, a nearest width of 2p − 1 for k > 2p, a nearest window reaching k = p + 1, and the opposite parity rule for round-to-odd.
 
 ## Executable checks
 
