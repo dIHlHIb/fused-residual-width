@@ -17,7 +17,7 @@
 {\LARGE\bfseries Exact residual widths for binary fused multiply-add\par}
 \byline{dIHlHIb}
 \subhead{Abstract}
-We determine how many significant bits one word needs to store the exact error of a binary fused multiply-add with unbounded exponents. At each alignment we give a sharp mixed-precision criterion for both neighbors and a fixed random-bit budget. For equal precisions we find separate optima for round-to-odd and nearest. The Lean statements cover scaled integers, residual distances and event counts. The paper supplies the signed dyadic model, neighbor, parity and tie interpretations, sampling argument, bit-length formula for the least mixed budget, faithful and random-bit windows, their two-bit specialization, sharpness for positive inputs alone, exponent conversion and mixed-format intervals.
+We determine how many significant bits one word needs to store the exact error of a binary fused multiply-add with unbounded exponents. At each alignment we give a sharp mixed-precision criterion for both neighbors and a fixed random-bit budget. For equal precisions we find separate optima for round-to-odd and nearest. Lean checks the scaled integer criteria, least mixed budget, faithful and sampling windows including two-bit precision, positive witnesses, exponent conversion and format intervals. The signed dyadic, neighbor, parity, tie and fair-bit interpretations are given on paper.
 
 \subhead{Question and prior work}
 A single word need not hold the rounding error of a fused multiply-add (FMA). Boldo and Muller [1,6] recover the error under rounding to nearest in two terms. Boldo, Daumas and Li [7, Thm.~6] obtain a one-word correction for a particular argument reduction. Hubrecht, Jeannerod and Muller [9, Thm.~1] prove one-word exactness for the nearest error of two products of opposite signs within a factor of two. OddDot [3, Lemma~8] uses a dependent addend to recover a product error. Here all three significands vary independently.
@@ -170,21 +170,22 @@ Checking both endpoints and their outside neighbors suffices since $M$ grows awa
 
 \heading{5. Verification and limits}
 \subhead{Formal scope}
-The Lean source compiles with version 4.19.0 and Std only. Its ten main theorems depend on the axioms propext, Classical.choice and Quot.sound and on no others. Its general statements use integer magnitudes after scaling. A separate Python checker constructs neighboring floats explicitly for 707,232 signed cases and checks 7,880 further witness instances. These counts measure test coverage. The general proof is symbolic.
+The Lean source compiles with version 4.19.0 and Std only. The two files report dependencies on at most propext, Classical.choice and Quot.sound. Its general statements use integer magnitudes after scaling. A separate Python checker constructs neighboring floats explicitly for 707,232 signed cases and checks 7,880 further witness instances. These counts measure test coverage. The general proof is symbolic.
 
 The statements named \textbf{faithful} and \textbf{stochastic} in the proof give the two mixed-width criteria. The latter checks the existence of an integer number of favorable outcomes among $2^r$ equally likely strings. The interpretation as fair bits uses the counting argument in Section 1.
 
-The equal-width proof checks certificates for each shift range. Each certificate proves a bound on the maximum and exhibits valid significands, quotient and remainder. Parameterizing $N$ as $8t+8$ for $p \ge 3$ makes the elementary inequalities accessible to linear arithmetic after expanding products. For example, when $p+2 \le k < 2p$, write $E/N=4h+4$ and $N=(4h+4)(t+2)$ with nonnegative integer parameters. The two-bit proof uses a separate case split for RO and RN. At $p \ge 3$ the file states the one-word windows directly for these two modes. The faithful and random-bit windows follow on paper from the count theorems.
+The equal-width proof checks certificates for each shift range. Each certificate proves a bound on the maximum and exhibits valid significands, quotient and remainder. Parameterizing $N$ as $8t+8$ for $p \ge 3$ makes the elementary inequalities accessible to linear arithmetic after expanding products. For example, when $p+2 \le k < 2p$, write $E/N=4h+4$ and $N=(4h+4)(t+2)$ with nonnegative integer parameters. The two-bit proof uses a separate case split for RO and RN. At $p \ge 3$ the file states the one-word windows directly for these two modes. \texttt{Budgets.lean} checks the least mixed budget and both the faithful and random-bit windows, including $p=2$, using equiprobable indices.
 
 \subhead{Reproduction}
-Run \textbf{python3 check.py} for the numerical tests. The small-format oracle searches a list of representable integers and takes the reduced denominator of the probability. This avoids using the proposed bound to select the two neighbors. Run \textbf{lean -j1 Residual.lean} for the proof and its axiom reports.
+Run \textbf{python3 check.py} for the numerical tests. The small-format oracle searches a list of representable integers and takes the reduced denominator of the probability. This avoids using the proposed bound to select the two neighbors. Run \textbf{sh check-lean.sh} for both proof files and their axiom reports.
 
 \subhead{Limits}
 Even if the correction fits, an intermediate difference can fail to fit. In three-bit RN, $7\cdot7+4$ rounds to $56$ with error $-3$, but $56-4=52$ requires four bits.
 
 This is a representability result. It does not give a low-operation algorithm for computing the error, a variable-length randomness optimum, or a bound for a partially fused accumulator. The model has no exponent limits, exceptional values, flush-to-zero behavior or saturation. Finite-format use requires checking input availability and the range of the head and residual. Use the two corrections in Section 4 when $p=2$. The mixed theorem does not assert optimality for those individual modes.
 
-\note{The proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews re-derived the proofs, tested the formulas with separate programs and rebuilt the Lean file from a clean copy. No human expert or journal has reviewed this work.}
+\newpage
+\note{The proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews re-derived the proofs, tested the formulas with separate programs and rebuilt \textbf{Residual.lean} from a clean copy. They did not cover \textbf{Budgets.lean}. An independent AI reader compared its statements with their descriptions. No human expert or journal has reviewed this work.}
 
 \subhead{References}
 \refitem{[1] S. Boldo and J.-M. Muller. Exact and Approximated Error of the FMA. IEEE Transactions on Computers 60 (2011), 157--164. DOI 10.1109/TC.2010.139.}

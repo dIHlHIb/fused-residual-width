@@ -25,7 +25,7 @@ Residual.lean imports Std. The definitions use natural numbers on the common int
 | `equal_budgets`, `faithful_windows` | Equal-width faithful and sampling column for every p ≥ 2 and one-word interval 0 ≤ k ≤ 1. |
 | `leading_shift`, `format_table` | Shift conversion and all five 24-bit rows for arbitrary integer exponents, including necessity outside the endpoints. |
 
-The paper supplies the signed dyadic interpretation, the neighbor and parity interpretation including ties, and the identification of independent fair-bit strings with equiprobable indices. The nearest-rounding application of the ordinary addition theorem is outside these interval proofs. Neither theorems nor tests address hardware range, a recovery implementation or priority. The paper's abstract and verification section describe Residual.lean alone. Budgets.lean now also proves the bit-length formula, the faithful and sampling windows, the two-bit case of their column, sharpness for positive inputs, the exponent conversion and the format intervals.
+The paper supplies the signed dyadic interpretation, the neighbor and parity interpretation including ties, and the identification of independent fair-bit strings with equiprobable indices. The nearest-rounding application of the ordinary addition theorem is outside these interval proofs. Neither theorems nor tests address hardware range, a recovery implementation or priority. Budgets.lean now also proves the bit-length formula, the faithful and sampling windows, the two-bit case of their column, sharpness for positive inputs, the exponent conversion and the format intervals.
 
 Run `sh check-lean.sh` at the package root with Lean 4.19.0. The ten original and eight new dependency reports use only propext, Classical.choice and Quot.sound.
 
@@ -35,4 +35,4 @@ Four deliberately wrong versions of Residual.lean were each rejected by Lean. Th
 
 Run `python3 check.py` and compare with [expected.txt](expected.txt). The small-format oracle generates representable integers by doubling a scale, locates neighbors by binary search, counts residual widths after removing trailing zeros, and reduces the stochastic probability by a greatest common divisor. It covers both relative signs, a,b,c from 2 through 4, head p from 1 through 6 and k from −5 through 11, plus equal width 5 from −5 through 12. Global sign is redundant. The individual-mode formulas are checked on the 69 equal-width grids with p ≥ 2. A second check uses positive witnesses at p = 3 through 32, 53, 64 and 113.
 
-The PDF was compiled from paper.tex with pdfLaTeX.
+The PDF was compiled from paper.tex with Tectonic.

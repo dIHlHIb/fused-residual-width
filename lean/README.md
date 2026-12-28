@@ -1,6 +1,6 @@
 # Integer residual widths and fair rounding
 
-By dIHlHIb. AI-assisted work with no human or journal review.
+By dIHlHIb. AI-generated work with no human or journal review.
 
 Run `sh check-lean.sh` from the package root with Lean 4.19.0. The script builds Residual.lean and Budgets.lean from fresh copies in that order, one process at a time. Both use only the bundled library.
 

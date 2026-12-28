@@ -65,6 +65,6 @@ The program checks 707,232 signed cases by explicitly constructing adjacent floa
 
 This gives storage and fixed random-bit bounds. It does not give a fast error-recovery algorithm or optimize variable-length sampling. It assumes one exact product-plus-add followed by one rounding. Check range and available significands separately before applying the result to finite hardware formats. Mixed-width optimality for each individual rounding mode is outside the result.
 
-The proofs, programs and text were produced with heavy use of AI systems. Independent AI reviews covered the original proofs, programs and Residual.lean. The extension by dIHlHIb also used AI assistance. An independent AI reader compared the added Lean statements with the text. No human expert or journal has reviewed this work.
+AI systems wrote the proofs, programs and text. Independent AI reviews covered the original proofs, programs and Residual.lean. The extension by dIHlHIb also used AI assistance. An independent AI reader compared the added Lean statements with the text. No human or journal has reviewed this work.
 
 Code is under MIT and text and data under CC BY 4.0. See [LICENSE](LICENSE).
